@@ -1,0 +1,7 @@
+*.xlsx
+*.csv
+*.pdf
+temp_qr/
+__pycache__/
+.streamlit/secrets.toml
+.env
