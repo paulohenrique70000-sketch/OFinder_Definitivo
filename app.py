@@ -1,6 +1,28 @@
 import urllib.parse
 
 import pandas as pd
+import requests
+
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzMnbnhBT5IchLyH0HB6jxtQ_90gbGLwon9d12xxr87Sl_h8xXSdxG-VtQSEFie2wrM1g/exec"
+def dar_baixa_caixa_sheets(id_caixa: str, endereco: str, usuario: str = "PC-OFinder") -> bool:
+    try:
+        resp = requests.post(
+            WEBHOOK_URL,
+            json={
+                "id_caixa": id_caixa,
+                "endereco": endereco,
+                "usuario": usuario,
+            },
+            timeout=15,
+        )
+        if resp.status_code == 200:
+            dados_resp = resp.json()
+            return bool(dados_resp.get("sucesso", False))
+        return False
+    except Exception:
+        return False
+
+
 import streamlit as st
 from st_keyup import st_keyup
 
@@ -594,6 +616,33 @@ if st.session_state.aba_ativa == "Buscar / Endereços":
                     """,
                     unsafe_allow_html=True,
                 )
+                c_op, c_btn_baixa = st.columns([1.2, 1.5], vertical_alignment="center")
+                with c_op:
+                    operador = st.text_input(
+                        "Operador",
+                        placeholder="Seu nome (opcional)",
+                        label_visibility="collapsed",
+                        key=f"op_{primeira_linha['ID_Caixa']}",
+                    )
+                with c_btn_baixa:
+                    if st.button(
+                        f"✅ Dar Baixa ({primeira_linha['ID_Caixa']})",
+                        key=f"baixar_{primeira_linha['ID_Caixa']}",
+                        type="primary",
+                        use_container_width=True,
+                    ):
+                        with st.spinner("Registrando baixa na planilha..."):
+                            ok = dar_baixa_caixa_sheets(
+                                id_caixa=primeira_linha["ID_Caixa"],
+                                endereco=primeira_linha["ID_Endereco"],
+                                usuario=operador.strip() or "Separador (PC)",
+                            )
+                        if ok:
+                            st.success(f"Caixa {primeira_linha['ID_Caixa']} baixada com sucesso!")
+                            st.cache_data.clear()
+                            st.rerun()
+                        else:
+                            st.error("Não foi possível registrar a baixa. Verifique a URL do Apps Script.")
 
                 with st.container(border=True):
                     st.markdown("📋 Todas as Caixas deste Produto")
