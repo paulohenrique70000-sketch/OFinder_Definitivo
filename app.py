@@ -618,9 +618,9 @@ if st.session_state.aba_ativa == "Buscar / Endereços":
                 )
                 c_op, c_btn_baixa = st.columns([1.2, 1.5], vertical_alignment="center")
                 with c_op:
-                    operador = st.text_input(
+                    operador = st.selectbox(
                         "Operador",
-                        placeholder="Seu nome (opcional)",
+                        options=["Separador (PC)", "Gabriel", "Madson", "Paulo"],
                         label_visibility="collapsed",
                         key=f"op_{primeira_linha['ID_Caixa']}",
                     )
@@ -635,10 +635,10 @@ if st.session_state.aba_ativa == "Buscar / Endereços":
                             ok = dar_baixa_caixa_sheets(
                                 id_caixa=primeira_linha["ID_Caixa"],
                                 endereco=primeira_linha["ID_Endereco"],
-                                usuario=operador.strip() or "Separador (PC)",
+                                usuario=operador,
                             )
                         if ok:
-                            st.success(f"Caixa {primeira_linha['ID_Caixa']} baixada com sucesso!")
+                            st.success(f"Caixa {primeira_linha['ID_Caixa']} baixada por {operador}!")
                             st.cache_data.clear()
                             st.rerun()
                         else:
